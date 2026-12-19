@@ -1,0 +1,9 @@
+import { useEffect, useRef } from 'react';
+import { X, ArrowLeft, ArrowRight } from 'lucide-react';
+export default function ArtworkLightbox({ items, selected, onSelect, onClose }) {
+ const dialog = useRef(null); const closeButton = useRef(null);
+ const index = items.findIndex(a => a.id === selected); const art = items[index];
+ useEffect(() => { const previous = document.activeElement; dialog.current.showModal(); closeButton.current.focus(); const overflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = overflow; previous?.focus(); }; }, []);
+ const navigate = direction => onSelect(items[(index + direction + items.length) % items.length].id);
+ return <dialog ref={dialog} className="lightbox" aria-label={art.title} onCancel={onClose} onClick={e => { if (e.target === dialog.current) onClose(); }} onKeyDown={e => { if(e.key === 'ArrowRight') { e.preventDefault(); navigate(1); } if(e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); } }}><div className="lightbox-heading"><span className="eyebrow">A CLOSER LOOK</span><button ref={closeButton} className="icon-button" onClick={onClose} aria-label="Close artwork"><X/></button></div><div className="lightbox-stage"><img key={art.id} src={art.image} alt={art.alt}/></div><div className="lightbox-bottom"><div><h2>{art.title}</h2>{(art.year || art.medium) && <p>{[art.year, art.medium].filter(Boolean).join(' · ')}</p>}</div><div className="lightbox-controls"><button className="icon-button" onClick={() => navigate(-1)} aria-label="Previous artwork"><ArrowLeft/></button><span>{String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span><button className="icon-button" onClick={() => navigate(1)} aria-label="Next artwork"><ArrowRight/></button></div></div></dialog>;
+}

@@ -1,0 +1,4 @@
+import { useState } from 'react';
+import ArtworkGallery from '../components/ArtworkGallery';
+import { artworks } from '../data/artworks';
+export default function Painting({ onSelect }) { const [year, setYear] = useState('All works'); const items = year === 'All works' ? artworks : artworks.filter(a => a.year === year); return <><section className="page-heading"><p className="eyebrow">THE COLLECTION</p><h1>Selected <em>paintings.</em></h1><p>A closer look at colour, form, and the quiet things that connect us.</p></section><div className="collection-toolbar"><div className="filters" aria-label="Filter paintings by year">{['All works', ...new Set(artworks.map(a => a.year).filter(Boolean))].map(y => <button key={y} aria-pressed={year === y} className={year === y ? 'active' : ''} onClick={() => setYear(y)}>{y}</button>)}</div><span>{String(items.length).padStart(2, '0')} WORKS</span></div><ArtworkGallery items={items} onSelect={onSelect}/></>; }
